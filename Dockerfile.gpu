@@ -25,8 +25,11 @@ ENV PYTHONUNBUFFERED=1 \
     HF_HUB_DISABLE_TELEMETRY=1
 
 # libgomp1: OpenMP runtime used by the torch CPU kernels.
-RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates gcc libc6-dev libgomp1 libssl3 openssl \
+RUN apt-get -o Acquire::Retries=0 update \
+ && apt-get -o Acquire::Retries=0 install -y --no-install-recommends \
+      ca-certificates gcc libc6-dev libgomp1 libssl3 openssl \
+      apt libapt-pkg6.0 bsdutils libblkid1 libmount1 libsmartcols1 libuuid1 mount util-linux util-linux-extra \
+      libpam-modules libpam-modules-bin libpam-runtime libpam0g libzstd1 login passwd zlib1g \
  && rm -rf /var/lib/apt/lists/*
 
 RUN printf '%s\n' '#include <Python.h>' '#include <stdlib.h>' 'int main(void) { return PY_MAJOR_VERSION != 3 || getenv("PATH") == NULL; }' > /tmp/compiler-probe.c \

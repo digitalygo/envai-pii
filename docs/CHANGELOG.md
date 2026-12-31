@@ -5,6 +5,10 @@ Le voci più recenti in alto. (Codice: `src/training/train_pii.py` salvo diverso
 
 ---
 
+## 2026-12-31 - Correzioni di sicurezza del container GPU
+
+Il gate Trivy ha bloccato l'immagine candidata Alpha.2 per 19 finding HIGH. La ricetta installa esplicitamente le versioni corrette dei 18 pacchetti Bookworm già presenti (APT, util-linux, PAM, libzstd, shadow e zlib), disabilitando i retry APT durante il download; nessun broad upgrade o bypass di firma. Transformers 5.25.0 corregge CVE-2026-145808 e richiede tokenizers 0.23.3 e huggingface-hub 2.4.0. Modello, contratto PII e gate invariati.
+
 ## 2026-12-31 - Compatibilità GPU Blackwell
 
 La ricetta GPU usa PyTorch 2.13.0 `cu129` (CUDA 12.9) invece di `cu126`, mantenendo invariati modello v1.5.0, API e configurazione del servizio. La build verifica i kernel compilati per Blackwell `sm_120`, Hopper `sm_90` e Ampere/Ada (compatibilità binaria della famiglia `sm_8x`) senza interrogare una GPU del builder. Inferenza e cold start su hardware Verda restano da verificare sulla release pubblicata.

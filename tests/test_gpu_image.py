@@ -88,7 +88,9 @@ class GpuImageContract(unittest.TestCase):
 
         pins = dict(line.split("==", 1) for line in lines)
         self.assertEqual(pins["torch"], "2.13.0+cu129")
-        self.assertEqual(pins["transformers"], "5.14.1")
+        self.assertEqual(pins["transformers"], "5.25.0")
+        self.assertEqual(pins["tokenizers"], "0.23.3")
+        self.assertEqual(pins["huggingface-hub"], "2.4.0")
         setuptools_version = re.fullmatch(
             r"(\d+)\.(\d+)\.(\d+)", pins["setuptools"]
         )
@@ -117,9 +119,9 @@ class GpuImageContract(unittest.TestCase):
         self.assertNotIn("--extra-index-url", run_text)
 
     def test_base_packages_are_explicit_in_bookworm_apt_install(self):
-        apt_run = next(line for line in self.run_lines if "apt-get install" in line)
+        apt_run = next(line for line in self.run_lines if "apt-get -o Acquire::Retries=0 install" in line)
         match = re.search(
-            r"apt-get install -y --no-install-recommends (.*?) && rm -rf /var/lib/apt/lists/\*",
+            r"apt-get -o Acquire::Retries=0 install -y --no-install-recommends (.*?) && rm -rf /var/lib/apt/lists/\*",
             apt_run,
         )
         self.assertIsNotNone(match)
@@ -132,6 +134,24 @@ class GpuImageContract(unittest.TestCase):
                 "libgomp1",
                 "libssl3",
                 "openssl",
+                "apt",
+                "libapt-pkg6.0",
+                "bsdutils",
+                "libblkid1",
+                "libmount1",
+                "libsmartcols1",
+                "libuuid1",
+                "mount",
+                "util-linux",
+                "util-linux-extra",
+                "libpam-modules",
+                "libpam-modules-bin",
+                "libpam-runtime",
+                "libpam0g",
+                "libzstd1",
+                "login",
+                "passwd",
+                "zlib1g",
             ],
         )
 
@@ -141,8 +161,8 @@ class GpuImageContract(unittest.TestCase):
         ]
         self.assertEqual(len(apt_runs), 1, apt_runs)
         apt_run = apt_runs[0]
-        update = apt_run.index("apt-get update")
-        install = apt_run.index("apt-get install -y --no-install-recommends")
+        update = apt_run.index("apt-get -o Acquire::Retries=0 update")
+        install = apt_run.index("apt-get -o Acquire::Retries=0 install -y --no-install-recommends")
         cleanup = apt_run.index("rm -rf /var/lib/apt/lists/*")
         self.assertLess(update, install)
         self.assertLess(install, cleanup)
@@ -156,9 +176,9 @@ class GpuImageContract(unittest.TestCase):
             self.assertEqual(package_runs, [apt_run], package)
         self.assertNotRegex(
             apt_run,
-            r"apt-get\s+(?:dist-upgrade|full-upgrade|upgrade|remove|purge|autoremove)\b",
+            r"apt-get\s+(?:-o\s+Acquire::Retries=0\s+)?(?:dist-upgrade|full-upgrade|upgrade|remove|purge|autoremove)\b",
         )
-        self.assertNotRegex(apt_run, r"\bapt\s+")
+        self.assertNotRegex(apt_run, r"(?:^RUN\s+|&&\s+)apt\s+")
         self.assertNotRegex(
             apt_run,
             r"--force-yes|--allow-unauthenticated|--allow-downgrades|"
@@ -171,7 +191,7 @@ class GpuImageContract(unittest.TestCase):
         ]
         self.assertEqual(len(probe_runs), 1)
         probe = probe_runs[0]
-        apt_run = next(line for line in self.run_lines if "apt-get install" in line)
+        apt_run = next(line for line in self.run_lines if "apt-get -o Acquire::Retries=0 install" in line)
         pip_run = next(line for line in self.run_lines if "pip install" in line)
         model_run = next(line for line in self.run_lines if "snapshot_download" in line)
         self.assertLess(self.run_lines.index(apt_run), self.run_lines.index(probe))

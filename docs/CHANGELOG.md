@@ -5,6 +5,10 @@ Le voci più recenti in alto. (Codice: `src/training/train_pii.py` salvo diverso
 
 ---
 
+## 2026-12-31 - Compatibilità GPU Blackwell
+
+La ricetta GPU usa PyTorch 2.13.0 `cu129` (CUDA 12.9) invece di `cu126`, mantenendo invariati modello v1.5.0, API e configurazione del servizio. La build verifica i kernel compilati per Blackwell `sm_120`, Hopper `sm_90` e Ampere/Ada (compatibilità binaria della famiglia `sm_8x`) senza interrogare una GPU del builder. Inferenza e cold start su hardware Verda restano da verificare sulla release pubblicata.
+
 ## 2026-11-02 - Servizio Verda N8 e B8 abilitato con scale-to-zero
 
 Il tentativo 5 sulla stessa L40S e immagine `v1.0.0-dev.8` supera l'accettazione live: otto worker CUDA/float32 a B8, cold HTTP 200 canonico in circa 39 s, salute/auth e 72/72 risposte valide a CC8/CC16. Osservati evento nativo di scale-to-zero e due letture a zero distanti oltre 5 s. Servizio healthy, non in pausa, min 0/max 1/CC16/TTL600; una sola resume, nessuna pausa finale o nuova release. Root 1246 test e client 62 PASS, delta privato coperto al 100%. Dettagli nel [report della messa online](../substrate/traces/reports/2026-11-02-verda-n8-b8-online.md).
